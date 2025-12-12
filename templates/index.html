@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>映画レコメンドアプリ</title>
+    <style>
+        /* CSS */
+        body { font-family: "Helvetica Neue", Arial, sans-serif; padding: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1 { font-size: 24px; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        
+        button { 
+            background-color: #007bff; color: white; border: none; 
+            padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; 
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* 結果表示エリア（最初は非表示） */
+        #result-area { margin-top: 30px; display: none; background: #e9ecef; padding: 20px; border-radius: 8px; }
+        .message { color: #28a745; font-weight: bold; font-size: 1.2em; margin-bottom: 15px; }
+        .result-list { padding-left: 20px; }
+        .result-list li { margin-bottom: 8px; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>お好きな映画を3つ選択してください</h1>
+    
+    <div class="form-group">
+        <label>1つ目の映画:</label>
+        <select id="movie1"><option value="">-- 映画を選択してください --</option></select>
+    </div>
+    <div class="form-group">
+        <label>2つ目の映画:</label>
+        <select id="movie2"><option value="">-- 映画を選択してください --</option></select>
+    </div>
+    <div class="form-group">
+        <label>3つ目の映画:</label>
+        <select id="movie3"><option value="">-- 映画を選択してください --</option></select>
+    </div>
+
+    <button onclick="getRecommendations()">オススメ映画を表示</button>
+
+    <div id="result-area">
+        <div class="message" id="result-message"></div>
+        <ol class="result-list" id="recommendation-list">
+            <!-- ここに結果が表示 -->
+        </ol>
+        <button onclick="location.reload()" style="background-color: #6c757d; margin-top:15px; font-size:14px;">選び直す</button>
+    </div>
+</div>
+
+<script>
+    // 画面が開かれたら、Python側から映画リストをもらってくる
+    window.onload = async function() {
+        try {
+            const response = await fetch('/api/movies');
+            const movies = await response.json();
+            
+            const selects = ['movie1', 'movie2', 'movie3'];
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                movies.forEach(movie => {
+                    const option = document.createElement('option');
+                    option.value = movie;
+                    option.text = movie;
+                    select.appendChild(option);
+                });
+            });
+        } catch (error) {
+            console.error('映画リストの取得に失敗しました', error);
+        }
+    };
+
+    // ボタンを押したときの処理
+    async function getRecommendations() {
+        // 選ばれた映画を取得
+        const m1 = document.getElementById('movie1').value;
+        const m2 = document.getElementById('movie2').value;
+        const m3 = document.getElementById('movie3').value;
+        
+        // 空の選択肢を除外
+        const selectedMovies = [m1, m2, m3].filter(m => m !== "");
+
+        try {
+            // Python側にデータを送る
+            const response = await fetch('/api/recommend', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ movies: selectedMovies })
+            });
+            
+            const data = await response.json();
+            
+            // 結果を表示する
+            const list = document.getElementById('recommendation-list');
+            const msg = document.getElementById('result-message');
+            const area = document.getElementById('result-area');
+            
+            list.innerHTML = ''; // リセット
+            msg.textContent = data.message;
+            
+            data.movies.forEach(movie => {
+                const li = document.createElement('li');
+                li.textContent = movie;
+                list.appendChild(li);
+            });
+            
+            area.style.display = 'block'; // エリアを表示
+
+        } catch (error) {
+            alert('エラーが発生しました');
+            console.error(error);
+        }
+    }
+</script>
+
+</body>
+</html>
