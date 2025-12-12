@@ -39,7 +39,7 @@
 *   JavaScriptがJSONレスポンスを受け取ります。
 *   HTMLのリスト要素 (`ul`/`li`) を動的に生成し、結果エリアを表示状態 (`display: block`) に切り替えます。
 
-## 動作環境・インストール手順
+## 必要な起動手順、必要なインストール作業
 
 ### 1.   **前提条件**
 *   Python 3.9以上 がインストールされていること
@@ -53,7 +53,7 @@
 pip install -r requirements.txt
 ```
 
-※ requirements.txt を使用しない場合は以下を実行してください。
+※ requirements.txt がない場合は、以下を個別にインストールしてください。
 
 ```bash
 pip install Flask pandas scikit-learn scipy
@@ -67,6 +67,6 @@ python app.py
 ```
 
 3. ターミナルに以下のような表示が出たら起動成功です。
-*   Running on http://127.0.0.1:5000
+*  Running on http://127.0.0.1:5000
 
 4. ブラウザで http://127.0.0.1:5000 にアクセスしてください。
